@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TilFlow — Тренажёр казахского языка · 7 класс (Приказ №399)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F766E'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN, HTTPS) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+          },
+          colors: {
+            page: '#F7F7F5',
+            surface: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#52525B',
+            line: '#E4E4E7',
+            accent: '#0F766E',
+            accentHover: '#115E59'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet 1.9.4 (CDN, HTTPS) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Lucide Icons (CDN, HTTPS) -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Early theme hydration to prevent light flash in dark mode -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('tilflow_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Local Stylesheet (strictly relative) -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-[#F7F7F5] text-[#18181B] antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: LANDING PAGE (#screenLanding)                               -->
+  <!-- ===================================================================== -->
+  <div id="screenLanding" class="tf-screen min-h-screen flex flex-col">
+    <!-- Fixed 60px Header -->
+    <header class="sticky top-0 z-30 h-[60px] bg-white/95 backdrop-blur-sm border-b border-[#E4E4E7]">
+      <div class="max-w-[1160px] mx-auto h-full px-6 flex items-center justify-between gap-6">
+        <a href="#screenLanding" class="inline-flex items-center gap-2.5 text-[#18181B] no-underline">
+          <span class="w-7 h-7 rounded-md bg-[#0F766E] text-white inline-flex items-center justify-center shrink-0">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+          </span>
+          <span class="font-semibold text-[16px] tracking-[-0.02em]">TilFlow</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[#52525B]">
+          <a href="#features" data-i18n="nav_features" class="hover:text-[#18181B] transition-colors">Возможности</a>
+          <a href="#methodology" data-i18n="nav_methodology" class="hover:text-[#18181B] transition-colors">Методика · Приложение 47</a>
+          <a href="#schools" data-i18n="nav_schools" class="hover:text-[#18181B] transition-colors">Для школ</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div class="tf-lang-switch" role="group" aria-label="Язык интерфейса">
+            <button type="button" class="tf-lang-btn" data-lang-btn="kk">ҚАЗ</button>
+            <button type="button" class="tf-lang-btn is-active" data-lang-btn="ru">РУС</button>
+          </div>
+          <button type="button" class="tf-theme-btn" data-theme-toggle aria-label="Переключить тему" title="Светлая / тёмная тема">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btnOpenLogin" data-i18n="btn_login" class="tf-btn-secondary !py-1.5 !px-3.5 !text-[13.5px]">
+            Войти
+          </button>
+          <button type="button" id="btnOpenRegister" data-i18n="btn_register" class="tf-btn-primary !py-1.5 !px-3.5 !text-[13.5px]">
+            Регистрация
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Landing Content -->
+    <main class="flex-1">
+      <!-- Hero + 2 Quick Entry Buttons + 3 Advantage Cards (sized cleanly for 1280x720) -->
+      <section class="max-w-[1160px] mx-auto px-6 pt-10 pb-10">
+        <div class="max-w-[780px]">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white border border-[#E4E4E7] text-xs font-medium text-[#52525B] mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0F766E]"></span>
+            <span data-i18n="landing_eyebrow">7 класс · Приказ МП РК №399, Приложение 47 · Русскоязычные школы РК</span>
+          </div>
+
+          <h1 data-i18n="landing_h1" class="text-[32px] md:text-[38px] font-bold tracking-[-0.025em] leading-[1.16] text-[#18181B]">
+            Тренажёр казахского языка на реальных маршрутах города
+          </h1>
+
+          <p data-i18n="landing_desc" class="mt-3.5 text-[15.5px] leading-[1.6] text-[#52525B] max-w-[680px]">
+            Ученики 7-х классов строят «Маршрут от школы до библиотеки», описывают дорогу на казахском языке и получают точный разбор падежей, заимствований и порядка слов SOV. Учитель видит результаты класса в реальном времени.
+          </p>
+
+          <!-- 2 Large Quick-Login Buttons -->
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button type="button" id="btnQuickStudent" class="tf-btn-primary tf-btn-lg">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span data-i18n="btn_quick_student">Войти как ученик (Миржан)</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="btnQuickTeacher" class="tf-btn-secondary tf-btn-lg hover:!border-[#0F766E]">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-[#0F766E]"></i>
+              <span data-i18n="btn_quick_teacher">Войти как учитель</span>
+            </button>
+          </div>
+
+          <p class="mt-2.5 text-xs text-[#71717A]">
+            <span data-i18n="landing_demo_note_pre">Для входа через форму также доступен единый демо-логин</span>
+            <code class="px-1.5 py-0.5 rounded bg-white border border-[#E4E4E7] text-[#18181B]">admin</code> / <code class="px-1.5 py-0.5 rounded bg-white border border-[#E4E4E7] text-[#18181B]">admin</code>
+            <span data-i18n="landing_demo_note_post">для обеих ролей.</span>
+          </p>
+        </div>
+
+        <!-- 3 Advantage Cards (#features) -->
+        <div id="features" class="mt-9 grid grid-cols-1 md:grid-cols-3 gap-4 scroll-mt-20">
+          <article class="tf-card p-5">
+            <div class="w-9 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center mb-3.5">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </div>
+            <h2 data-i18n="feat1_title" class="text-[15px] font-semibold text-[#18181B]">Сценарий городской навигации</h2>
+            <p data-i18n="feat1_desc" class="mt-1.5 text-[13.5px] text-[#52525B] leading-[1.55]">
+              Задание «Маршрут от школы до библиотеки» отрабатывает пространственные падежи (шығыс, барыс, жатыс) на понятной схеме города вместо зазубривания таблиц.
+            </p>
+          </article>
+
+          <article class="tf-card p-5">
+            <div class="w-9 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center mb-3.5">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            </div>
+            <h2 data-i18n="feat2_title" class="text-[15px] font-semibold text-[#18181B]">Разбор как пометки в тетради</h2>
+            <p data-i18n="feat2_desc" class="mt-1.5 text-[13.5px] text-[#52525B] leading-[1.55]">
+              Аккуратные подчёркивания разделяют три типа ошибок: красным — падежные окончания, горчичным — русские заимствования в речи, синим — нарушение порядка слов SOV.
+            </p>
+          </article>
+
+          <article class="tf-card p-5">
+            <div class="w-9 h-9 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center mb-3.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            </div>
+            <h2 data-i18n="feat3_title" class="text-[15px] font-semibold text-[#18181B]">Живой журнал и 5-минутки</h2>
+            <p data-i18n="feat3_desc" class="mt-1.5 text-[13.5px] text-[#52525B] leading-[1.55]">
+              Отправленный ответ Миржана в ту же секунду появляется на экране учителя. Педагог видит статистику ошибок класса и выставляет оценки по 10-балльной шкале ФО.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7 Key Kazakh Language Skills Grid (#skills7) -->
+      <section id="skills7" class="max-w-[1160px] mx-auto px-6 py-4 scroll-mt-20">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div data-i18n="skills7_eyebrow" class="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">7 навыков · Приложение 47</div>
+            <h2 data-i18n="skills7_title" class="mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#18181B]">
+              Комплексное развитие всех 7 ключевых навыков
+            </h2>
+          </div>
+          <p data-i18n="skills7_subtitle" class="text-[13px] text-[#52525B] max-w-[420px]">
+            От аудирования и чтения текстов до живой речи на карте города, грамматики и письма с проверкой преподавателя.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="headphones" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">01 · Тыңдалым</span>
+            </div>
+            <h3 data-i18n="skill_listening_title" class="text-[14px] font-semibold text-[#18181B]">Тыңдалым · Аудирование</h3>
+            <p data-i18n="skill_listening_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Короткие учебные тексты 7 класса (0.8x / 1.0x) с вопросами на понимание смысла.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">02 · Айтылым</span>
+            </div>
+            <h3 data-i18n="skill_speaking_title" class="text-[14px] font-semibold text-[#18181B]">Айтылым · Говорение</h3>
+            <p data-i18n="skill_speaking_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Голосовое описание маршрута на карте и тренажёр казахских звуков ә, і, ң, ғ, ү, ұ, қ, ө, һ.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="book-open-text" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">03 · Оқылым</span>
+            </div>
+            <h3 data-i18n="skill_reading_title" class="text-[14px] font-semibold text-[#18181B]">Оқылым · Чтение</h3>
+            <p data-i18n="skill_reading_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Связные тексты с кликабельным переводом трудных слов, «Дұрыс / Бұрыс» и тестами.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="pen-line" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">04 · Жазылым</span>
+            </div>
+            <h3 data-i18n="skill_writing_title" class="text-[14px] font-semibold text-[#18181B]">Жазылым · Письмо</h3>
+            <p data-i18n="skill_writing_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Мини-сочинения на бытовые темы с панелью казахских букв и проверкой падежей и SOV.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="blocks" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">05 · Грамматика</span>
+            </div>
+            <h3 data-i18n="skill_grammar_title" class="text-[14px] font-semibold text-[#18181B]">Грамматика · Строй речи</h3>
+            <p data-i18n="skill_grammar_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Падежные окончания (Шығыс, Барыс, Жатыс), сборка порядка слов SOV и чистая лексика.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="book-a" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">06 · Сөздік қор</span>
+            </div>
+            <h3 data-i18n="skill_vocabulary_title" class="text-[14px] font-semibold text-[#18181B]">Сөздік қор · Словарь</h3>
+            <p data-i18n="skill_vocabulary_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Словарь-опора 7 класса, «Күн мақалы» и контекстный квиз проверки словарного запаса.</p>
+          </article>
+
+          <article class="tf-card p-4 space-y-2 sm:col-span-2 lg:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F0FDFA] border border-[#99F6E4]/60 text-[#0F766E] inline-flex items-center justify-center">
+                <i data-lucide="messages-square" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[11px] font-semibold text-[#71717A]">07 · Қарым-қатынас</span>
+            </div>
+            <h3 data-i18n="skill_communication_title" class="text-[14px] font-semibold text-[#18181B]">Қарым-қатынас · Живой диалог</h3>
+            <p data-i18n="skill_communication_desc" class="text-[12.5px] text-[#52525B] leading-[1.5]">Бот-собеседник на 4 жизненные ситуации: дорога, библиотека, погода и общественный транспорт, с переводом и мгновенной оценкой.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Methodology Section (#methodology) -->
+      <section id="methodology" class="max-w-[1160px] mx-auto px-6 py-8 scroll-mt-20">
+        <div class="tf-card p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5">
+            <div data-i18n="meth_eyebrow" class="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">Методика · Приложение 47</div>
+            <h2 data-i18n="meth_title" class="mt-1.5 text-[20px] font-semibold tracking-[-0.015em] text-[#18181B]">
+              Соответствие Типовой учебной программе (Приказ №399)
+            </h2>
+            <p data-i18n="meth_desc" class="mt-2 text-[13.5px] text-[#52525B] leading-[1.6]">
+              Тренажёр ориентирован на 7-е классы школ с русским языком обучения: речевой раздел «Қала және бағыт» (ориентация в городе, общественные места, построение связного высказывания).
+            </p>
+
+            <div class="mt-4 space-y-2">
+              <div class="flex items-center gap-2.5 text-[13px] text-[#18181B]">
+                <span class="w-3 h-0.5 bg-[#DC2626] shrink-0"></span>
+                <span data-i18n="meth_red">Красный — падежи (барыс, жатыс, шығыс, ілік септіктері)</span>
+              </div>
+              <div class="flex items-center gap-2.5 text-[13px] text-[#18181B]">
+                <span class="w-3 h-0.5 bg-[#CA8A04] shrink-0"></span>
+                <span data-i18n="meth_mustard">Горчичный — русские заимствования в речи (смешанная речь KZ / RU)</span>
+              </div>
+              <div class="flex items-center gap-2.5 text-[13px] text-[#18181B]">
+                <span class="w-3 h-0.5 bg-[#2563EB] shrink-0"></span>
+                <span data-i18n="meth_blue">Синий — порядок слов SOV (глагол-сказуемое в конце)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="tf-card-subtle p-5">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E4E4E7]">
+                <span data-i18n="meth_sample_title" class="text-xs font-medium text-[#52525B]">Пример разбора ответа · 7 «Б» класс</span>
+                <span data-i18n="meth_sample_badge" class="tf-badge">Сценарий: Маршрут до библиотеки</span>
+              </div>
+
+              <div class="mt-4 bg-white border border-[#E4E4E7] rounded-lg p-4 text-[15px] leading-[1.85] text-[#18181B]">
+                «Мен мектептен шығамын <span class="tf-err-russism" title="→ және түзу">и прямо</span> жүремін.
+                Кейін <span class="tf-err-russism" title="→ бағдаршамнан">светофордан</span> өтіп,
+                <span class="tf-err-sov" title="SOV → кітапханаға барамын">барамын</span>
+                <span class="tf-err-case" title="Барыс септік → кітапханаға">кітапхана</span>.»
+              </div>
+
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="bg-white border border-[#E4E4E7] rounded-md p-2.5">
+                  <div data-i18n="meth_card_case" class="font-semibold text-[#991B1B]">Падеж (барыс септік)</div>
+                  <div class="text-[#52525B] mt-0.5">кітапхана → <strong>кітапханаға</strong></div>
+                </div>
+                <div class="bg-white border border-[#E4E4E7] rounded-md p-2.5">
+                  <div data-i18n="meth_card_loan" class="font-semibold text-[#854D0E]">Русские заимствования</div>
+                  <div class="text-[#52525B] mt-0.5">и прямо → <strong>және түзу</strong></div>
+                </div>
+                <div class="bg-white border border-[#E4E4E7] rounded-md p-2.5">
+                  <div data-i18n="meth_card_sov" class="font-semibold text-[#1E40AF]">Порядок слов SOV</div>
+                  <div class="text-[#52525B] mt-0.5"><strong>барамын</strong> → ... кітапханаға барамын</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Schools Section (#schools) -->
+      <section id="schools" class="max-w-[1160px] mx-auto px-6 pt-2 pb-12 scroll-mt-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="tf-card p-5">
+            <div data-i18n="school1_tag" class="text-xs font-semibold text-[#0F766E]">Для школьной сети</div>
+            <h3 data-i18n="school1_title" class="mt-1 text-[15px] font-semibold text-[#18181B]">Без установки и серверов</h3>
+            <p data-i18n="school1_desc" class="mt-1.5 text-[13px] text-[#52525B]">
+              Работает прямо в школьном браузере на проекторах 1280×720 и интерактивных панелях 1920×1080.
+            </p>
+          </div>
+          <div class="tf-card p-5">
+            <div data-i18n="school2_tag" class="text-xs font-semibold text-[#0F766E]">Две изолированные роли</div>
+            <h3 data-i18n="school2_title" class="mt-1 text-[15px] font-semibold text-[#18181B]">Отдельные кабинеты</h3>
+            <p data-i18n="school2_desc" class="mt-1.5 text-[13px] text-[#52525B]">
+              Ученик видит только свой маршрут, задания и словарь. Учитель работает с журналом, аналитикой ошибок и 10-балльными оценками ФО.
+            </p>
+          </div>
+          <div class="tf-card p-5">
+            <div data-i18n="school3_tag" class="text-xs font-semibold text-[#0F766E]">Пилотный набор данных</div>
+            <h3 data-i18n="school3_title" class="mt-1 text-[15px] font-semibold text-[#18181B]">Школы Казахстана</h3>
+            <p data-i18n="school3_desc" class="mt-1.5 text-[13px] text-[#52525B]">
+              В демо-базе предзагружены 15 профилей семиклассников из Атырау, Астаны, Алматы, Караганды, Шымкента, Актобе и других городов.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#E4E4E7] bg-white">
+      <div class="max-w-[1160px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#71717A]">
+        <span data-i18n="footer_left">TilFlow · Тренажёр казахского языка для 7-х классов РК</span>
+        <span data-i18n="footer_right">Приказ №399 · Приложение 47 · Сценарий «Маршрут от школы до библиотеки»</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: STUDENT CABINET (#screenStudent) — STRICTLY STUDENT ONLY    -->
+  <!-- ===================================================================== -->
+  <div id="screenStudent" class="tf-screen hidden" aria-hidden="true">
+    <div class="tf-app-shell">
+      <aside class="tf-sidebar" aria-label="Навигация ученика">
+        <div class="px-4 h-[60px] border-b border-[#E4E4E7] flex items-center justify-between shrink-0">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-[#0F766E] text-white inline-flex items-center justify-center">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="font-semibold text-[15px] tracking-[-0.02em] text-[#18181B]">TilFlow</span>
+          </div>
+          <span data-i18n="role_student" class="tf-badge tf-badge-accent !text-[11px] !py-0.5">Ученик</span>
+        </div>
+
+        <!-- Synchronized Language & Theme Controls -->
+        <div class="px-3.5 py-2 border-b border-[#E4E4E7] flex items-center justify-between gap-2 shrink-0">
+          <div class="tf-lang-switch" role="group" aria-label="Язык интерфейса">
+            <button type="button" class="tf-lang-btn" data-lang-btn="kk">ҚАЗ</button>
+            <button type="button" class="tf-lang-btn is-active" data-lang-btn="ru">РУС</button>
+          </div>
+          <button type="button" class="tf-theme-btn" data-theme-toggle aria-label="Переключить тему" title="Светлая / тёмная тема">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Student Profile Card -->
+        <div id="studentProfileCard" class="p-3.5 border-b border-[#E4E4E7] shrink-0"></div>
+
+        <!-- 4 Student Tabs ONLY -->
+        <nav class="p-3 flex-1 space-y-1" aria-label="Разделы кабинета ученика">
+          <button type="button" class="tf-nav-item is-active" data-student-tab="route">
+            <span class="tf-nav-item-left">
+              <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="st_tab_route" class="truncate">Маршрут и карта</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-student-tab="bot">
+            <span class="tf-nav-item-left">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="st_tab_bot" class="truncate">Бот-собеседник</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-student-tab="assignments">
+            <span class="tf-nav-item-left">
+              <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="st_tab_assignments" class="truncate">Задания от учителя</span>
+            </span>
+            <span id="studentPendingBadge" class="tf-nav-badge">0</span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-student-tab="practice">
+            <span class="tf-nav-item-left">
+              <i data-lucide="book-check" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="st_tab_practice" class="truncate">Оқу / Практика</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-student-tab="progress">
+            <span class="tf-nav-item-left">
+              <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="st_tab_progress" class="truncate">Прогресс · Словарь</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-student-tab="rating">
+            <span class="tf-nav-item-left">
+              <i data-lucide="trophy" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="nav_tab_rating" class="truncate">Рейтинг</span>
+            </span>
+            <span id="studentRatingRankBadge" class="tf-nav-badge">#—</span>
+          </button>
+        </nav>
+
+        <!-- Student Sidebar Footer -->
+        <div class="p-3 border-t border-[#E4E4E7] space-y-2.5 shrink-0">
+          <div id="studentSyncStatus" class="flex items-center gap-2 px-2 py-1 text-[11.5px] text-[#71717A]">
+            <span class="tf-sync-dot"></span>
+            <span data-i18n="sync_active" class="truncate">Синхронизация активна</span>
+          </div>
+          <button type="button" id="btnStudentLogout" class="tf-btn-secondary w-full !justify-start !text-[13px] !py-2">
+            <i data-lucide="log-out" class="w-4 h-4 text-[#71717A]"></i>
+            <span data-i18n="btn_logout">Выйти на главную</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="tf-main">
+        <div id="studentMainContent" class="tf-main-inner">
+          <div id="studentProverbBanner"></div>
+          <!-- TAB 1: ROUTE & INTERACTIVE KAZAKHSTAN MAP (embedded persistently in index.html) -->
+          <section id="studentTabRoute" class="space-y-5" aria-label="Маршрут и карта">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div id="studentRouteCurriculumRef" class="text-xs font-medium text-[#0F766E]">
+                  Приказ №399 · Приложение 47 · Раздел «Қала және бағыт»
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
+                  <h1 id="studentRouteTitle" class="text-[22px] font-bold tracking-[-0.02em] text-[#18181B]">
+                    Маршрут от школы до библиотеки
+                  </h1>
+                  <span id="studentActiveDestBadge" class="hidden tf-badge tf-badge-accent !text-xs font-semibold"></span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="btnResetRouteAssignment" class="hidden tf-btn-secondary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="dest_reset_btn">Сбросить задание / вернуться к библиотеке</span>
+                </button>
+                <span id="studentRouteDueBadge" class="tf-badge">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  <span>Срок: Сегодня, 18:00</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Map Workspace mounted by map.js -->
+            <div class="tf-card p-4 space-y-3.5" id="studentMapWorkspace">
+              <!-- Row 1: Geolocation + Cities of Kazakhstan -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="mapBtnGeolocate" class="tf-btn-primary !text-xs !py-1.5 !px-3 shrink-0">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="map_geolocate">Моё местоположение</span>
+                </button>
+
+                <select id="mapCitySelect" class="tf-select !w-auto !min-w-[175px] !text-xs !py-1.5" aria-label="Выберите город Казахстана"></select>
+
+                <div id="mapQuickCities" class="flex flex-wrap items-center gap-1.5"></div>
+              </div>
+
+              <!-- Row 2: School Search + Map Click Mode Switcher -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <form id="mapSchoolSearchForm" class="flex items-center gap-2 flex-1 min-w-[260px]" autocomplete="off">
+                  <div class="relative flex-1">
+                    <input
+                      type="text"
+                      id="mapSchoolSearchInput"
+                      data-i18n-placeholder="map_search_placeholder"
+                      class="tf-input !text-xs !py-1.5"
+                      placeholder="Поиск школы РК: НИШ Атырау, Школа 17, БИЛ, Гимназия №15..."
+                    />
+                  </div>
+                  <button type="submit" id="mapBtnSearchSchool" class="tf-btn-secondary !text-xs !py-1.5 !px-3 shrink-0 hover:!border-[#0F766E] hover:!text-[#0F766E]">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="map_search_btn">Найти школу</span>
+                  </button>
+                </form>
+
+                <div class="tf-click-toggle" role="group" aria-label="Режим клика по карте">
+                  <button type="button" id="mapClickModeOrigin" data-i18n="map_click_origin" class="tf-click-toggle-btn is-active" data-click-mode="origin">
+                    Клик ставит: Старт / Школу
+                  </button>
+                  <button type="button" id="mapClickModeLibrary" class="tf-click-toggle-btn" data-click-mode="library">
+                    Клик ставит: Библиотеку
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search Results Dropdown (shown when results available) -->
+              <div id="mapSearchResults" class="tf-search-results hidden"></div>
+
+              <!-- Map Status Strip -->
+              <div id="mapStatusBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#52525B] bg-[#FAFAF9] border border-[#E4E4E7] rounded-md px-3 py-1.5">
+                <span id="mapStatusText" data-i18n="map_default_status">Выберите город Казахстана, найдите школу или нажмите «Моё местоположение».</span>
+                <span id="mapPointsSummary" data-i18n="map_default_summary" class="text-[11.5px] text-[#71717A]">Казахстан · обзорная карта</span>
+              </div>
+
+              <!-- Leaflet Map Canvas -->
+              <div id="studentMapContainer" class="tf-leaflet-host" aria-label="Интерактивная карта маршрута по Казахстану"></div>
+
+              <!-- Nearby Schools Strip (populated on city select / geolocation) -->
+              <div id="mapNearbySchoolsWrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between text-[11.5px] text-[#71717A]">
+                  <span id="mapNearbySchoolsTitle" data-i18n="map_nearby_title" class="font-medium text-[#52525B]">Школы рядом (клик переносит старт)</span>
+                  <span id="mapNearbySchoolsCount"></span>
+                </div>
+                <div id="mapNearbySchoolsList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Found Nearest Destinations Switcher (up to 3 variants) -->
+              <div id="mapLibrariesWrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between text-[11.5px] text-[#71717A]">
+                  <span id="mapLibrariesTitle" class="font-medium text-[#52525B]">Ближайшие варианты: Библиотека</span>
+                  <span id="mapLibrarySourceBadge" class="tf-badge !text-[11px] !py-0"></span>
+                </div>
+                <div id="mapLibraryButtons" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Live Weather + Ice Index (Көктайғақ) + Traffic Bar -->
+              <div id="mapConditionsBar" class="hidden grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <div class="tf-card-subtle px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="cloud-sun" class="w-4 h-4 text-[#0F766E] shrink-0"></i>
+                    <div class="min-w-0">
+                      <div data-i18n="map_weather_label" class="text-[11px] text-[#71717A]">Погода сейчас (Open-Meteo)</div>
+                      <div id="mapWeatherText" class="text-xs font-semibold text-[#18181B] truncate">—</div>
+                    </div>
+                  </div>
+                  <span id="mapWindBadge" class="tf-badge !text-[11px] shrink-0">—</span>
+                </div>
+
+                <div class="tf-card-subtle px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="snowflake" class="w-4 h-4 text-[#0F766E] shrink-0"></i>
+                    <div class="min-w-0">
+                      <div data-i18n="map_ice_label" class="text-[11px] text-[#71717A]">Гололёд (көктайғақ)</div>
+                      <div id="mapIceText" class="text-xs font-semibold text-[#18181B] truncate">—</div>
+                    </div>
+                  </div>
+                  <span id="mapIceBadge" class="tf-badge !text-[11px] shrink-0">—</span>
+                </div>
+
+                <div class="tf-card-subtle px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="gauge" class="w-4 h-4 text-[#0F766E] shrink-0"></i>
+                    <div class="min-w-0">
+                      <div data-i18n="map_traffic_label" class="text-[11px] text-[#71717A]">Пробки (дорожная ситуация)</div>
+                      <div id="mapTrafficText" class="text-xs font-semibold text-[#18181B] truncate">—</div>
+                    </div>
+                  </div>
+                  <span id="mapTrafficBadge" class="tf-badge !text-[11px] shrink-0">—</span>
+                </div>
+              </div>
+
+              <!-- 3 Clickable Transport Cards: Walk, Car, Bus -->
+              <div id="mapTransportCards" class="hidden grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+
+              <!-- Contextual Kazakh Speech Prompt from Current Route -->
+              <div id="mapKzHintBar" class="hidden bg-[#F0FDFA] border border-[#99F6E4] rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1 text-xs">
+                  <div data-i18n="map_hint_title" class="text-[#0F766E] font-semibold">Опорная фраза по текущему маршруту</div>
+                  <div id="mapKzHintPhrase" class="text-[#18181B] mt-0.5"></div>
+                </div>
+                <button type="button" id="mapBtnInsertRoutePhrase" class="tf-btn-secondary !text-xs !py-1.5 !px-3 shrink-0 hover:!border-[#0F766E] hover:!text-[#0F766E]">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="map_hint_insert">Вставить в ответ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Below Map: Composer & Latest Annotated Review -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div id="studentRouteComposerSlot" class="lg:col-span-6"></div>
+              <div id="studentRouteReviewSlot" class="lg:col-span-6"></div>
+            </div>
+          </section>
+
+          <!-- TABS 2, 3, 4: DYNAMIC CONTAINER -->
+          <div id="studentTabDynamic" class="hidden"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3: TEACHER CABINET (#screenTeacher) — STRICTLY TEACHER ONLY    -->
+  <!-- ===================================================================== -->
+  <div id="screenTeacher" class="tf-screen hidden" aria-hidden="true">
+    <div class="tf-app-shell">
+      <aside class="tf-sidebar" aria-label="Навигация учителя">
+        <div class="px-4 h-[60px] border-b border-[#E4E4E7] flex items-center justify-between shrink-0">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-[#0F766E] text-white inline-flex items-center justify-center">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="font-semibold text-[15px] tracking-[-0.02em] text-[#18181B]">TilFlow</span>
+          </div>
+          <span data-i18n="role_teacher" class="tf-badge !text-[11px] !py-0.5">Учитель</span>
+        </div>
+
+        <!-- Synchronized Language & Theme Controls -->
+        <div class="px-3.5 py-2 border-b border-[#E4E4E7] flex items-center justify-between gap-2 shrink-0">
+          <div class="tf-lang-switch" role="group" aria-label="Язык интерфейса">
+            <button type="button" class="tf-lang-btn" data-lang-btn="kk">ҚАЗ</button>
+            <button type="button" class="tf-lang-btn is-active" data-lang-btn="ru">РУС</button>
+          </div>
+          <button type="button" class="tf-theme-btn" data-theme-toggle aria-label="Переключить тему" title="Светлая / тёмная тема">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Teacher Profile Card -->
+        <div id="teacherProfileCard" class="p-3.5 border-b border-[#E4E4E7] shrink-0"></div>
+
+        <!-- 4 Teacher Tabs ONLY -->
+        <nav class="p-3 flex-1 space-y-1" aria-label="Разделы кабинета учителя">
+          <button type="button" class="tf-nav-item is-active" data-teacher-tab="dashboard">
+            <span class="tf-nav-item-left">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="tc_tab_dashboard" class="truncate">Дашборд и ошибки</span>
+            </span>
+            <span id="teacherResponseCountBadge" class="tf-nav-badge">0</span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-teacher-tab="students">
+            <span class="tf-nav-item-left">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="tc_tab_students" class="truncate">Ученики и журнал</span>
+            </span>
+            <span id="teacherStudentCountBadge" class="tf-nav-badge">0</span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-teacher-tab="assignments">
+            <span class="tf-nav-item-left">
+              <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="tc_tab_assignments" class="truncate">Задания и 5-минутка</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-teacher-tab="rating">
+            <span class="tf-nav-item-left">
+              <i data-lucide="trophy" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="nav_tab_rating" class="truncate">Рейтинг</span>
+            </span>
+          </button>
+
+          <button type="button" class="tf-nav-item" data-teacher-tab="settings">
+            <span class="tf-nav-item-left">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+              <span data-i18n="tc_tab_settings" class="truncate">Настройки API и данные</span>
+            </span>
+          </button>
+        </nav>
+
+        <!-- Teacher Sidebar Footer -->
+        <div class="p-3 border-t border-[#E4E4E7] space-y-2.5 shrink-0">
+          <div id="teacherSyncStatus" class="flex items-center gap-2 px-2 py-1 text-[11.5px] text-[#71717A]">
+            <span class="tf-sync-dot"></span>
+            <span data-i18n="sync_active" class="truncate">Синхронизация активна</span>
+          </div>
+          <button type="button" id="btnTeacherLogout" class="tf-btn-secondary w-full !justify-start !text-[13px] !py-2">
+            <i data-lucide="log-out" class="w-4 h-4 text-[#71717A]"></i>
+            <span data-i18n="btn_logout">Выйти на главную</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="tf-main">
+        <div class="tf-main-inner space-y-5">
+          <!-- Global Teacher Scope Filter Bar (School + Grade + Synced Badge) -->
+          <div id="teacherTopFilterBar" class="tf-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label for="teacherFilterSchool" data-i18n="tc_filter_school" class="text-xs font-medium text-[#52525B] shrink-0">Школа:</label>
+                <select id="teacherFilterSchool" class="tf-select !w-auto !min-w-[220px] !text-xs !py-1.5"></select>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="teacherFilterGrade" data-i18n="tc_filter_grade" class="text-xs font-medium text-[#52525B] shrink-0">Класс:</label>
+                <select id="teacherFilterGrade" class="tf-select !w-auto !min-w-[130px] !text-xs !py-1.5"></select>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <span id="teacherScopeSummary" class="text-xs text-[#71717A]"></span>
+              <span id="teacherTopSyncIndicator" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span id="teacherTopSyncText" data-i18n="sync_done">Синхронизировано</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="teacherMainContent"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTH MODAL: LOGIN / REGISTRATION WITH ROLE SWITCHER                   -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="tf-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="tf-modal-panel">
+      <div class="px-5 py-4 border-b border-[#E4E4E7] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-[#0F766E] text-white inline-flex items-center justify-center">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          </span>
+          <h2 id="authModalTitle" class="text-[16px] font-semibold text-[#18181B]">Вход в TilFlow</h2>
+        </div>
+        <button type="button" id="btnCloseAuthModal" class="p-1.5 rounded-md text-[#71717A] hover:text-[#18181B] hover:bg-[#F2F2EF] transition-colors" aria-label="Закрыть окно">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="authForm" class="p-5 space-y-4" novalidate>
+        <!-- Mode switcher: Login | Register -->
+        <div class="flex border-b border-[#E4E4E7] -mx-5 px-5 -mt-1">
+          <button type="button" id="authModeLogin" data-i18n="btn_login" class="pb-2.5 px-3 text-[13.5px] font-semibold border-b-2 border-[#0F766E] text-[#0F766E] transition-colors">
+            Войти
+          </button>
+          <button type="button" id="authModeRegister" data-i18n="btn_register" class="pb-2.5 px-3 text-[13.5px] font-medium border-b-2 border-transparent text-[#71717A] hover:text-[#18181B] transition-colors">
+            Регистрация
+          </button>
+        </div>
+
+        <!-- Role switcher: [ Ученик ] | [ Учитель ] -->
+        <div>
+          <label data-i18n="auth_role_label" class="block text-xs font-medium text-[#52525B] mb-1.5">Выберите роль</label>
+          <div class="tf-segmented" role="tablist" aria-label="Роль пользователя">
+            <button type="button" id="authRoleStudent" class="tf-segmented-btn is-active" data-auth-role="student" role="tab" aria-selected="true">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span data-i18n="role_student">Ученик</span>
+            </button>
+            <button type="button" id="authRoleTeacher" class="tf-segmented-btn" data-auth-role="teacher" role="tab" aria-selected="false">
+              <i data-lucide="briefcase" class="w-4 h-4"></i>
+              <span data-i18n="role_teacher">Учитель</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contextual demo profile hint -->
+        <div id="authDemoHint" class="tf-card-subtle px-3 py-2.5 text-xs text-[#52525B] flex items-start gap-2">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-[#0F766E] shrink-0 mt-0.5"></i>
+          <span id="authDemoHintText">
+            Вход по <strong>admin / admin</strong> откроет кабинет: Миржан Сериков (7 «Б», Школа-гимназия №17, Атырау).
+          </span>
+        </div>
+
+        <!-- Registration-only fields -->
+        <div id="authRegisterFields" class="space-y-3 hidden">
+          <div>
+            <label for="authFullName" data-i18n="auth_fullname" class="block text-xs font-medium text-[#52525B] mb-1">ФИО</label>
+            <input type="text" id="authFullName" class="tf-input" placeholder="Например, Нурлан Касымов" autocomplete="name" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="authSchool" data-i18n="auth_school_city" class="block text-xs font-medium text-[#52525B] mb-1">Школа и город</label>
+              <input type="text" id="authSchool" class="tf-input" placeholder="Школа-гимназия №17, Атырау" />
+            </div>
+            <div id="authGradeWrap">
+              <label for="authGrade" data-i18n="auth_grade" class="block text-xs font-medium text-[#52525B] mb-1">Класс</label>
+              <input type="text" id="authGrade" class="tf-input" value="7 «Б»" placeholder="7 «Б»" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Login & Password -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authLogin" data-i18n="auth_login_field" class="block text-xs font-medium text-[#52525B] mb-1">Логин</label>
+            <input type="text" id="authLogin" class="tf-input" placeholder="admin" autocomplete="username" required />
+          </div>
+          <div>
+            <label for="authPassword" data-i18n="auth_password_field" class="block text-xs font-medium text-[#52525B] mb-1">Пароль</label>
+            <input type="password" id="authPassword" class="tf-input" placeholder="•••••" autocomplete="current-password" required />
+          </div>
+        </div>
+
+        <!-- Quick Fill Demo Button -->
+        <button type="button" id="btnFillDemo" class="tf-btn-secondary w-full !text-[13px] !py-2 !border-dashed hover:!border-[#0F766E] hover:!text-[#0F766E]">
+          <i data-lucide="copy-check" class="w-4 h-4"></i>
+          <span data-i18n="auth_fill_demo">Заполнить демо (admin / admin)</span>
+        </button>
+
+        <!-- Error Message -->
+        <div id="authError" class="hidden rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"></div>
+
+        <!-- Submit -->
+        <button type="submit" id="authSubmitBtn" class="tf-btn-primary w-full !py-2.5">
+          <span>Войти в кабинет</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quiet Toast Container -->
+  <div id="toastContainer" class="tf-toast-container" aria-live="polite"></div>
+
+  <!-- Modular Vanilla JS Scripts (strictly relative paths) -->
+  <script src="./store.js"></script>
+  <script src="./i18n.js"></script>
+  <script src="./analyzer.js"></script>
+  <script src="./map.js"></script>
+  <script src="./leaderboard.js"></script>
+  <script src="./practice.js"></script>
+  <script src="./student.js"></script>
+  <script src="./teacher.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

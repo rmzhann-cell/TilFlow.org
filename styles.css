@@ -1,0 +1,1435 @@
+/* TilFlow — Strict Notion / 2GIS editorial UI */
+
+:root {
+  --bg-page: #F7F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2F2EF;
+  --bg-hover: #EFEFEB;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+  --accent-soft: #F0FDFA;
+  --accent-border: #99F6E4;
+
+  /* Notebook error annotation colors */
+  --err-case-line: #DC2626;
+  --err-case-bg: rgba(220, 38, 38, 0.08);
+  --err-case-text: #991B1B;
+
+  --err-russism-line: #CA8A04;
+  --err-russism-bg: rgba(202, 138, 4, 0.11);
+  --err-russism-text: #854D0E;
+
+  --err-sov-line: #2563EB;
+  --err-sov-bg: rgba(37, 99, 235, 0.08);
+  --err-sov-text: #1E40AF;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Strictly hidden state for isolated screens and auth modal */
+.tf-screen.hidden,
+.tf-modal-backdrop.hidden {
+  display: none !important;
+}
+
+/* Surfaces & borders */
+.tf-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+}
+
+.tf-card-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Buttons */
+.tf-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.tf-btn-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.tf-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.tf-btn-secondary:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.tf-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tf-btn-ghost:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.tf-btn-lg {
+  padding: 12px 20px;
+  font-size: 15px;
+  border-radius: 9px;
+}
+
+/* Inputs */
+.tf-input,
+.tf-select,
+.tf-textarea {
+  width: 100%;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tf-input:focus,
+.tf-select:focus,
+.tf-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.tf-input::placeholder,
+.tf-textarea::placeholder {
+  color: #A1A1AA;
+}
+
+/* App Shell Layout (1280x720 and 1920x1080 friendly) */
+.tf-app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-page);
+}
+
+.tf-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.tf-main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 36px;
+}
+
+.tf-main-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Sidebar Nav Items */
+.tf-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.tf-nav-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.tf-nav-item.is-active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(15, 118, 110, 0.2);
+  font-weight: 600;
+}
+
+.tf-nav-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tf-nav-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tf-nav-item.is-active .tf-nav-badge {
+  background-color: #FFFFFF;
+  color: var(--accent);
+  border-color: rgba(15, 118, 110, 0.25);
+}
+
+/* Notebook-style Error Underlines */
+.tf-err-case {
+  border-bottom: 2px solid var(--err-case-line);
+  background-color: var(--err-case-bg);
+  padding: 0 2px 1px;
+  border-radius: 2px 2px 0 0;
+  color: var(--text-primary);
+  cursor: help;
+}
+
+.tf-err-russism {
+  border-bottom: 2px solid var(--err-russism-line);
+  background-color: var(--err-russism-bg);
+  padding: 0 2px 1px;
+  border-radius: 2px 2px 0 0;
+  color: var(--text-primary);
+  cursor: help;
+}
+
+.tf-err-sov {
+  border-bottom: 2px solid var(--err-sov-line);
+  background-color: var(--err-sov-bg);
+  padding: 0 2px 1px;
+  border-radius: 2px 2px 0 0;
+  color: var(--text-primary);
+  cursor: help;
+}
+
+/* Category Badges */
+.tf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tf-badge-accent {
+  background-color: var(--accent-soft);
+  border-color: rgba(15, 118, 110, 0.25);
+  color: var(--accent);
+}
+
+.tf-badge-case {
+  background-color: rgba(220, 38, 38, 0.07);
+  border-color: rgba(220, 38, 38, 0.24);
+  color: var(--err-case-text);
+}
+
+.tf-badge-russism {
+  background-color: rgba(202, 138, 4, 0.1);
+  border-color: rgba(202, 138, 4, 0.28);
+  color: var(--err-russism-text);
+}
+
+.tf-badge-sov {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.24);
+  color: var(--err-sov-text);
+}
+
+.tf-badge-ok {
+  background-color: rgba(15, 118, 110, 0.08);
+  border-color: rgba(15, 118, 110, 0.25);
+  color: var(--accent);
+}
+
+/* Segmented Control (Auth Modal Role & Mode Switcher) */
+.tf-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.tf-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.tf-segmented-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+/* 2GIS-inspired Interactive Leaflet Map Styles */
+.tf-leaflet-host {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: #EFEFEB;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.tf-leaflet-host .leaflet-tile-pane {
+  filter: saturate(0.84) contrast(0.98);
+}
+
+.tf-leaflet-host .leaflet-control-zoom {
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.tf-leaflet-host .leaflet-control-zoom a {
+  background-color: #FFFFFF !important;
+  color: var(--text-primary) !important;
+  border-bottom-color: var(--border) !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 28px !important;
+  font-weight: 600;
+}
+
+.tf-leaflet-host .leaflet-control-zoom a:hover {
+  background-color: var(--bg-subtle) !important;
+  color: var(--accent) !important;
+}
+
+.tf-leaflet-host .leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Custom Clean Geometric Map Pins (zero emojis, zero neon) */
+.tf-pin-wrap {
+  background: transparent;
+  border: none;
+}
+
+.tf-pin-origin {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: #0F766E;
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.25);
+}
+
+.tf-pin-library {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: #16A34A;
+  border: 2.5px solid #FFFFFF;
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+}
+
+.tf-pin-school {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  border: 2px solid #0F766E;
+  color: #0F766E;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.18);
+}
+
+.tf-pin-user {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: #2563EB;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 1px 5px rgba(37, 99, 235, 0.45);
+}
+
+/* City Chips */
+.tf-city-chip {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.tf-city-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.tf-city-chip.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Transport Mode Cards */
+.tf-transport-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+.tf-transport-card:hover {
+  border-color: var(--border-strong);
+  background-color: #FAFAF9;
+}
+
+.tf-transport-card.is-active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+/* Click Mode Compact Toggle */
+.tf-click-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.tf-click-toggle-btn {
+  padding: 5px 9px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tf-click-toggle-btn.is-active {
+  background-color: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Search Dropdown */
+.tf-search-results {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.08);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.tf-search-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.tf-search-item:last-child {
+  border-bottom: none;
+}
+
+.tf-search-item:hover {
+  background-color: var(--accent-soft);
+}
+
+/* Library Switcher Pills */
+.tf-lib-pill {
+  flex: 1 1 200px;
+  min-width: 0;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.tf-lib-pill:hover {
+  border-color: var(--border-strong);
+  background-color: #FAFAF9;
+}
+
+.tf-lib-pill.is-active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+/* Kazakh Character Quick-Insert Keys */
+.tf-kz-key {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+
+.tf-kz-key:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Tables (Notion-style clean horizontal grid) */
+.tf-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.tf-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: #FAFAFA;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+
+.tf-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.tf-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tf-table tbody tr:hover {
+  background-color: #FAFAF9;
+}
+
+/* Modal */
+.tf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(24, 24, 27, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tf-modal-panel {
+  width: 100%;
+  max-width: 448px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(24, 24, 27, 0.12);
+  overflow: hidden;
+}
+
+/* Sync pulse indicator (calm, no neon glow) */
+.tf-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Quiet Toast Notifications */
+.tf-toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tf-toast {
+  pointer-events: auto;
+  min-width: 260px;
+  max-width: 360px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Compact adjustments for 1280x720 projector screens */
+@media (max-width: 1320px) {
+  .tf-sidebar {
+    width: 236px;
+  }
+
+  .tf-main {
+    padding: 20px 22px 28px;
+  }
+}
+
+@media (max-width: 960px) {
+  .tf-app-shell {
+    flex-direction: column;
+  }
+
+  .tf-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* ========================================================================= */
+/* 10-POINT FORMATIVE ASSESSMENT GRADE BADGES (8-10 green, 5-7 yellow, 1-4 red) */
+/* ========================================================================= */
+.tf-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.tf-grade-pill-lg {
+  padding: 5px 13px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+.tf-grade-high {
+  background-color: #DCFCE7;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+.tf-grade-mid {
+  background-color: #FEF9C3;
+  border-color: #FDE047;
+  color: #A16207;
+}
+
+.tf-grade-low {
+  background-color: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+/* Teacher 1..10 Interactive Grade Picker Buttons */
+.tf-grade-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.tf-grade-num-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.tf-grade-num-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tf-grade-num-btn.is-selected {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Compact Header / Sidebar Theme & Language Controls */
+.tf-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+  gap: 2px;
+}
+
+.tf-lang-btn {
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tf-lang-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+}
+
+.tf-theme-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.tf-theme-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* ========================================================================= */
+/* STRICT NOTION DARK THEME (class .dark on <html> / <body>, zero neon)      */
+/* ========================================================================= */
+html.dark,
+body.dark {
+  --bg-page: #0F0F11;
+  --bg-surface: #18181B;
+  --bg-subtle: #202024;
+  --bg-hover: #27272A;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent: #14B8A6;
+  --accent-hover: #0D9488;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-border: rgba(20, 184, 166, 0.36);
+
+  --err-case-line: #F87171;
+  --err-case-bg: rgba(248, 113, 113, 0.16);
+  --err-case-text: #FCA5A5;
+
+  --err-russism-line: #FACC15;
+  --err-russism-bg: rgba(250, 204, 21, 0.15);
+  --err-russism-text: #FDE047;
+
+  --err-sov-line: #60A5FA;
+  --err-sov-bg: rgba(96, 165, 250, 0.16);
+  --err-sov-text: #93C5FD;
+}
+
+html.dark body {
+  background-color: #0F0F11 !important;
+  color: #F4F4F5 !important;
+}
+
+/* Override Tailwind light surfaces & text classes cleanly in Notion Dark */
+html.dark .bg-\[\#F7F7F5\],
+html.dark .bg-\[\#FAFAF9\] {
+  background-color: #0F0F11 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #18181B !important;
+}
+
+html.dark .bg-\[\#F2F2EF\] {
+  background-color: #27272A !important;
+}
+
+html.dark .bg-\[\#F0FDFA\] {
+  background-color: rgba(20, 184, 166, 0.12) !important;
+}
+
+html.dark .bg-\[\#ECFDF5\] {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .bg-\[\#FEF2F2\] {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+}
+
+html.dark .bg-\[\#0F766E\] {
+  background-color: #14B8A6 !important;
+  color: #09090B !important;
+}
+
+html.dark .border-\[\#E4E4E7\],
+html.dark .border-\[\#D4D4D8\] {
+  border-color: #27272A !important;
+}
+
+html.dark .border-\[\#99F6E4\],
+html.dark .border-\[\#99F6E4\]\/60,
+html.dark .border-\[\#99F6E4\]\/70,
+html.dark .border-\[\#99F6E4\]\/80,
+html.dark .border-\[\#A7F3D0\] {
+  border-color: rgba(20, 184, 166, 0.34) !important;
+}
+
+html.dark .border-\[\#FCA5A5\] {
+  border-color: rgba(248, 113, 113, 0.4) !important;
+}
+
+html.dark .text-\[\#18181B\] {
+  color: #F4F4F5 !important;
+}
+
+html.dark .text-\[\#52525B\] {
+  color: #A1A1AA !important;
+}
+
+html.dark .text-\[\#71717A\] {
+  color: #8E8E98 !important;
+}
+
+html.dark .text-\[\#0F766E\],
+html.dark .text-\[\#047857\] {
+  color: #2DD4BF !important;
+}
+
+html.dark .text-\[\#854D0E\] {
+  color: #FDE047 !important;
+}
+
+html.dark .text-\[\#991B1B\] {
+  color: #FCA5A5 !important;
+}
+
+html.dark .text-\[\#1E40AF\] {
+  color: #93C5FD !important;
+}
+
+html.dark .tf-btn-primary {
+  background-color: #14B8A6;
+  border-color: #14B8A6;
+  color: #09090B;
+  font-weight: 600;
+}
+
+html.dark .tf-btn-primary:hover {
+  background-color: #0D9488;
+  border-color: #0D9488;
+  color: #FFFFFF;
+}
+
+html.dark .tf-table th {
+  background-color: #141417;
+  color: #A1A1AA;
+}
+
+html.dark .tf-table tbody tr:hover {
+  background-color: #1F1F24;
+}
+
+html.dark .tf-input,
+html.dark .tf-select,
+html.dark .tf-textarea {
+  background-color: #121215;
+  color: #F4F4F5;
+  border-color: #27272A;
+}
+
+html.dark .tf-input::placeholder,
+html.dark .tf-textarea::placeholder {
+  color: #71717A;
+}
+
+html.dark .tf-select option,
+html.dark .tf-select optgroup {
+  background-color: #18181B;
+  color: #F4F4F5;
+}
+
+html.dark .tf-nav-item.is-active .tf-nav-badge {
+  background-color: #18181B;
+  color: #2DD4BF;
+  border-color: rgba(20, 184, 166, 0.35);
+}
+
+html.dark .tf-transport-card:hover,
+html.dark .tf-lib-pill:hover {
+  background-color: #202024;
+}
+
+html.dark .tf-grade-high {
+  background-color: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.38);
+  color: #4ADE80;
+}
+
+html.dark .tf-grade-mid {
+  background-color: rgba(234, 179, 8, 0.16);
+  border-color: rgba(250, 204, 21, 0.38);
+  color: #FACC15;
+}
+
+html.dark .tf-grade-low {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #F87171;
+}
+
+html.dark .tf-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* Dark Leaflet Map — crisp dark street tiles without blinding white glare or API-key watermarks */
+html.dark .tf-leaflet-host {
+  background-color: #141417;
+  border-color: #27272A;
+}
+
+html.dark .tf-leaflet-host .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(72%);
+}
+
+html.dark .tf-leaflet-host .leaflet-control-zoom a {
+  background-color: #18181B !important;
+  color: #F4F4F5 !important;
+  border-bottom-color: #27272A !important;
+}
+
+html.dark .tf-leaflet-host .leaflet-control-zoom a:hover {
+  background-color: #27272A !important;
+  color: #2DD4BF !important;
+}
+
+html.dark .tf-leaflet-host .leaflet-control-attribution {
+  background: rgba(24, 24, 27, 0.88) !important;
+  color: #A1A1AA !important;
+}
+
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background-color: #18181B !important;
+  color: #F4F4F5 !important;
+  border: 1px solid #27272A;
+}
+
+.tf-leaflet-host .leaflet-tooltip {
+  background-color: #FFFFFF;
+  color: #18181B;
+  border: 1px solid #16A34A;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.14);
+}
+
+html.dark .tf-leaflet-host .leaflet-tooltip {
+  background-color: #18181B !important;
+  color: #F4F4F5 !important;
+  border-color: #22C55E !important;
+}
+
+html.dark .tf-leaflet-host .leaflet-tooltip-top::before {
+  border-top-color: #22C55E !important;
+}
+
+html.dark .tf-pin-library {
+  background-color: #22C55E;
+  border-color: #18181B;
+  color: #052E16;
+}
+
+html.dark .tf-grade-num-btn.is-selected,
+html.dark .tf-city-chip.is-active {
+  color: #09090B;
+}
+
+html.dark .tf-pin-school {
+  background-color: #18181B;
+  border-color: #14B8A6;
+  color: #2DD4BF;
+}
+
+/* ========================================================================= */
+/* LEADERBOARD / RATING UI (Strict Notion Light & Dark, ZERO gradients)      */
+/* ========================================================================= */
+.tf-lb-scope-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+}
+
+.tf-lb-scope-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.tf-lb-scope-btn:hover {
+  color: var(--text-primary);
+}
+
+.tf-lb-scope-btn.is-active {
+  background-color: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+.tf-lb-subtab-bar {
+  display: inline-flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+
+.tf-lb-subtab {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.tf-lb-subtab:hover {
+  color: var(--text-primary);
+}
+
+.tf-lb-subtab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Top-3 Podium Cards (calm editorial borders, no gradients) */
+.tf-podium-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-podium-card.is-first {
+  border-color: var(--accent);
+}
+
+.tf-podium-card.is-me {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.tf-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.tf-rank-chip.rank-1 {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.tf-rank-chip.rank-2 {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.tf-rank-chip.rank-3 {
+  background-color: rgba(202, 138, 4, 0.12);
+  border-color: rgba(202, 138, 4, 0.34);
+  color: var(--err-russism-text);
+}
+
+/* Highlighted Current Student / Current School Row */
+.tf-table tbody tr.tf-lb-row-me {
+  background-color: var(--accent-soft);
+}
+
+.tf-table tbody tr.tf-lb-row-me td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.tf-table tbody tr.tf-lb-row-me:hover {
+  background-color: var(--accent-soft);
+}
+
+.tf-lb-banner {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 9px;
+  padding: 11px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.dark .tf-rank-chip.rank-1 {
+  color: #09090B;
+}
+
+html.dark .tf-table tbody tr.tf-lb-row-me {
+  background-color: rgba(20, 184, 166, 0.14) !important;
+}
+
+html.dark .tf-podium-card.is-me {
+  background-color: rgba(20, 184, 166, 0.13);
+}
+
+/* ========================================================================= */
+/* PROVERB OF THE DAY + GRAMMAR + PHONETICS (Strict Notion Light & Dark)     */
+/* ========================================================================= */
+.tf-proverb-banner {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.tf-word-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.tf-word-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tf-word-chip.is-placed {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.tf-option-card {
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.tf-option-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-subtle);
+}
+
+.tf-option-card.is-selected {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.tf-option-card.is-correct {
+  border-color: #16A34A;
+  background-color: rgba(22, 163, 74, 0.1);
+}
+
+.tf-option-card.is-wrong {
+  border-color: #DC2626;
+  background-color: rgba(220, 38, 38, 0.08);
+}
+
+/* Specific Kazakh letters highlight inside phonetics card */
+.tf-kz-char-hl {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom: 2px solid var(--accent-border);
+  padding: 0 1px;
+}
+
+.tf-word-diff {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.tf-word-diff.is-ok {
+  background-color: #DCFCE7;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+.tf-word-diff.is-miss {
+  background-color: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+html.dark .tf-word-diff.is-ok {
+  background-color: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.38);
+  color: #4ADE80;
+}
+
+html.dark .tf-word-diff.is-miss {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #F87171;
+}
+
+html.dark .bg-\[\#F0FDF4\] {
+  background-color: rgba(20, 184, 166, 0.12) !important;
+}
+
+.tf-read-word {
+  display: inline;
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px dashed var(--accent);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+  padding: 0 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 120ms ease;
+}
+
+.tf-read-word:hover,
+.tf-read-word.is-active {
+  background-color: var(--accent-soft);
+}
